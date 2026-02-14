@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>San Valentín 💖</title>
+
+<style>
+  * { box-sizing: border-box; }
+
+  body{
+    margin:0;
+    height:100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+
+    background: url("fondo.jpg") center/cover no-repeat;
+  }
+
+  /* Overlay suave para que el texto se lea */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background: rgba(255, 105, 180, 0.15);
+    pointer-events:none;
+    z-index: 0;
+  }
+
+  .container{
+    position: relative;
+    z-index: 2;
+    width: min(900px, 92vw);
+    height: min(600px, 85vh);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    padding-top: 40px;
+    text-align:center;
+  }
+
+  h1{
+    color:#fff;
+    font-size: clamp(28px, 4vw, 54px);
+    margin: 0 0 20px 0;
+    text-shadow: 0 3px 14px rgba(0,0,0,0.25);
+  }
+
+  .cat-zone{
+    position: relative;
+    width: 360px;
+    height: 320px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .cat-zone img{
+    width: 320px;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 12px 20px rgba(0,0,0,0.25));
+  }
+
+  #mensaje{
+    margin-top: 10px;
+    margin-bottom: 18px;
+    font-size: clamp(18px, 2.4vw, 30px);
+    color:#fff;
+    font-weight: 800;
+    text-shadow: 0 3px 14px rgba(0,0,0,0.25);
+    min-height: 38px;
+  }
+
+  .buttons{
+    position: relative;
+    display:flex;
+    gap: 18px;
+    justify-content:center;
+    align-items:center;
+    margin-top: 5px;
+    z-index: 2;
+  }
+
+  button{
+    padding: 14px 44px;
+    font-size: 20px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform .12s ease;
+    box-shadow: 0 8px 18px rgba(0,0,0,.18);
+  }
+
+  button:active{ transform: scale(0.97); }
+
+  #yes{
+    background: #28a745;
+    color: #fff;
+  }
+
+  #no{
+    background: #dc3545;
+    color: #fff;
+    z-index: 10;
+  }
+
+  .hint{
+    margin-top: 14px;
+    color: rgba(255,255,255,0.9);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    font-size: 14px;
+    z-index: 2;
+  }
+
+  /* =========================
+     💖 Corazones flotando
+     ========================= */
+  .hearts-layer{
+    position: fixed;
+    inset: 0;
+    z-index: 1;           /* detrás del contenido pero encima del fondo */
+    pointer-events: none; /* no estorba clics */
+    overflow: hidden;
+  }
+
+  .heart{
+    position: absolute;
+    bottom: -40px;
+    font-size: 18px;
+    opacity: 0.9;
+    animation-name: floatUp;
+    animation-timing-function: linear;
+    animation-iteration-count: 1;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.15));
+    will-change: transform, opacity;
+  }
+
+  @keyframes floatUp{
+    0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+    10%  { opacity: 0.9; }
+    100% { transform: translateY(-110vh) translateX(var(--drift)) scale(var(--scale)); opacity: 0; }
+  }
+</style>
+</head>
+
+<body>
+
+  <!-- 💖 Capa de corazones -->
+  <div class="hearts-layer" id="heartsLayer"></div>
+
+  <div class="container">
+    <h1>¿Quieres ser mi San Valentín?</h1>
+
+    <div class="cat-zone" id="catZone">
+      <img src="cat.gif" alt="Gatito" id="catImg">
+    </div>
+
+    <div id="mensaje"></div>
+
+    <div class="buttons" id="buttonsRow">
+      <button id="yes" type="button">Sí</button>
+      <button id="no" type="button">No</button>
+    </div>
+
+    <div class="hint">💗 (Pista: el “No” es tímido)</div>
+  </div>
+
+<script>
+  const btnNo = document.getElementById("no");
+  const btnYes = document.getElementById("yes");
+  const mensaje = document.getElementById("mensaje");
+  const catZone = document.getElementById("catZone");
+  const catImg = document.getElementById("catImg");
+
+  // 💖 Corazones
+  const heartsLayer = document.getElementById("heartsLayer");
+  let heartsInterval = null;
+
+  function spawnHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.textContent = "💖";
+
+    // Posición horizontal random
+    const left = Math.random() * 100; // %
+    heart.style.left = left + "vw";
+
+    // Drift y escala random para que no vayan iguales
+    const drift = (Math.random() * 120 - 60).toFixed(0) + "px"; // -60 a 60 px
+    const scale = (Math.random() * 0.9 + 0.6).toFixed(2);       // 0.6 a 1.5
+    heart.style.setProperty("--drift", drift);
+    heart.style.setProperty("--scale", scale);
+
+    // Duración random
+    const duration = (Math.random() * 3 + 4).toFixed(2); // 4s a 7s
+    heart.style.animationDuration = duration + "s";
+
+    // Tamaño random
+    const size = (Math.random() * 18 + 14).toFixed(0); // 14px a 32px
+    heart.style.fontSize = size + "px";
+
+    heartsLayer.appendChild(heart);
+
+    // Eliminar cuando termine animación
+    heart.addEventListener("animationend", () => {
+      heart.remove();
+    });
+  }
+
+  // Iniciar corazones
+  function startHearts() {
+    if (heartsInterval) return;
+    heartsInterval = setInterval(spawnHeart, 250); // cada 250ms
+  }
+  startHearts();
+
+  // ✅ Mensaje al dar clic en Sí
+  btnYes.addEventListener("click", () => {
+    mensaje.textContent = "Sabía que aceptarías, te quiero preciosa 💖";
+  });
+
+  // ✅ Botón NO: inicia normal y luego se pega al gato
+  let noPinnedToCat = false;
+
+  function moveNoAroundCat() {
+    const zoneRect = catZone.getBoundingClientRect();
+    const catRect  = catImg.getBoundingClientRect();
+
+    const catCenterX = (catRect.left - zoneRect.left) + catRect.width / 2;
+    const catCenterY = (catRect.top  - zoneRect.top ) + catRect.height / 2;
+
+    const radiusX = catRect.width * 0.55;
+    const radiusY = catRect.height * 0.35;
+
+    const angle = Math.random() * Math.PI * 2;
+
+    let x = catCenterX + Math.cos(angle) * radiusX;
+    let y = catCenterY + Math.sin(angle) * radiusY;
+
+    const padding = 8;
+    const halfW = btnNo.offsetWidth / 2;
+    const halfH = btnNo.offsetHeight / 2;
+
+    x = Math.max(padding + halfW, Math.min(zoneRect.width  - padding - halfW, x));
+    y = Math.max(padding + halfH, Math.min(zoneRect.height - padding - halfH, y));
+
+    btnNo.style.left = x + "px";
+    btnNo.style.top  = y + "px";
+  }
+
+  function pinNoToCatZone() {
+    if (noPinnedToCat) return;
+    noPinnedToCat = true;
+
+    catZone.appendChild(btnNo);
+    btnNo.style.position = "absolute";
+    btnNo.style.transform = "translate(-50%, -50%)";
+    btnNo.style.zIndex = "10";
+
+    moveNoAroundCat();
+  }
+
+  btnNo.addEventListener("mouseover", () => {
+    pinNoToCatZone();
+    moveNoAroundCat();
+  });
+
+  btnNo.addEventListener("mousedown", (e) => {
+    e.preventDefault();
+    pinNoToCatZone();
+    moveNoAroundCat();
+  });
+
+  btnNo.addEventListener("click", (e) => {
+    e.preventDefault();
+    pinNoToCatZone();
+    moveNoAroundCat();
+  });
+
+  window.addEventListener("resize", () => {
+    if (noPinnedToCat) moveNoAroundCat();
+  });
+</script>
+
+</body>
+</html>
